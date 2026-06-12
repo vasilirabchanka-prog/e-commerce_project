@@ -10,6 +10,7 @@ import searchRouter from "./routes/search.js";
 import savedSearchesRouter from "./routes/savedSearches.js";
 import categoriesRouter from "./routes/categories.js";
 import productsRouter from "./routes/products.js";
+import { buildProductSvg } from "./utils/productImages.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -30,6 +31,23 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+
+app.get("/products/:file", async (req, res, next) => {
+  try {
+    const slug = req.params.file.replace(/\.svg$/i, "");
+    const product = await prisma.product.findUnique({ where: { slug } });
+    if (!product) {
+      return res.status(404).json({ success: false, error: "Image not found" });
+    }
+    const svg = buildProductSvg(product.slug, product.name, product.brand);
+    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.send(svg);
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.use(express.static(path.join(__dirname, "../public")));
 
 app.get("/", (_req, res) => {
@@ -97,7 +115,7 @@ async function bootstrap() {
   const count = await productService.countProducts();
   if (count === 0) {
     console.log("Empty database — seeding random sample data...");
-    await runSeed({ randomCount: 150 });
+    await runSeed({ randomCount: 250 });
   }
 
   const server = app.listen(PORT, () => {
