@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String
+  slug        String     @unique
+  description String     @default("")
+  parentId    Int?       @map("parent_id")
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Seller {
+  id     Int     @id @default(autoincrement())
+  name   String
+  slug   String  @unique
+  offers Offer[]
+
+  @@map("sellers")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  sku         String?  @unique
+  description String   @default("")
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int
+  categoryId  Int      @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand       String   @default("")
+  tags        String[] @default([])
+  rating      Float    @default(0)
+  popularity  Int      @default(0)
+  attributes  Json     @default("{}")
+  imageUrl    String   @default("") @map("image_url")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  offers      Offer[]
+
+  @@index([categoryId])
+  @@index([brand])
+  @@map("products")
+}
+
+model Offer {
+  id        Int     @id @default(autoincrement())
+  productId Int     @map("product_id")
+  sellerId  Int     @map("seller_id")
+  price     Decimal @db.Decimal(10, 2)
+  stock     Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  seller    Seller  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, sellerId])
+  @@map("offers")
+}
+
+model SavedSearch {
+  id        Int      @id @default(autoincrement())
+  guestId   String   @map("guest_id")
+  name      String
+  filters   Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([guestId])
+  @@map("saved_searches")
+}

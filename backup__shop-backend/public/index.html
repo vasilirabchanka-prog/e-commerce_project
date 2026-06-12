@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Backend API — Documentation</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --get: #22c55e;
+      --post: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); margin-bottom: 2rem; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--accent); }
+    .endpoint {
+      border-left: 3px solid var(--border);
+      padding-left: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .endpoint:last-child { margin-bottom: 0; }
+    .method {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+    .method.get { background: var(--get); color: #052e16; }
+    .method.post { background: var(--post); color: #422006; }
+    code.path {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.95rem;
+    }
+    p, ul { margin: 0.5rem 0; color: var(--muted); font-size: 0.9rem; }
+    ul { padding-left: 1.25rem; }
+    pre {
+      background: #0a0e14;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+    a { color: var(--accent); }
+    .badge {
+      display: inline-block;
+      background: #334155;
+      color: var(--text);
+      font-size: 0.75rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      margin-left: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>E-commerce Product Catalog API</h1>
+  <p class="subtitle">
+    REST backend with PostgreSQL + OpenSearch. Search, filters, categories, and products.
+    Base URL: <code id="base-url"></code>
+  </p>
+
+  <section>
+    <h2>General</h2>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <code class="path">/</code>
+      <p>This documentation page.</p>
+    </div>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <code class="path">/api/health</code>
+      <p>Health check. Returns server status and product count.</p>
+      <pre>{ "success": true, "status": "ok", "products": 8 }</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Categories</h2>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <code class="path">/api/categories</code>
+      <p>List all categories (sorted by name).</p>
+      <pre>{ "success": true, "data": [ { "id": 1, "name": "Electronics", "slug": "electronics", ... } ] }</pre>
+    </div>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <code class="path">/api/categories/:id</code>
+      <p>Get a single category by numeric ID.</p>
+    </div>
+    <div class="endpoint">
+      <span class="method post">POST</span>
+      <code class="path">/api/categories</code>
+      <p>Create a new category.</p>
+      <p><strong>Body (JSON):</strong></p>
+      <pre>{
+  "name": "Books",
+  "description": "Fiction and non-fiction"
+}</pre>
+    </div>
+    <div class="endpoint">
+      <span class="method post" style="background:#ef4444;color:#fff">DELETE</span>
+      <code class="path">/api/categories/:id</code>
+      <p>Delete category (fails with 409 if products still reference it).</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Products — list &amp; filters (GET)</h2>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <code class="path">/api/products</code>
+      <p>List products with optional query filters and pagination.</p>
+      <p><strong>Query parameters:</strong></p>
+      <ul>
+        <li><code>q</code> — full-text search (OpenSearch: name, description, brand, SKU, tags)</li>
+        <li><code>categoryId</code> — filter by category ID</li>
+        <li><code>brand</code> — exact brand match</li>
+        <li><code>minPrice</code>, <code>maxPrice</code> — price range</li>
+        <li><code>minRating</code> — minimum rating (0–5)</li>
+        <li><code>inStock</code> — <code>true</code> for stock &gt; 0</li>
+        <li><code>isActive</code> — <code>true</code> / <code>false</code></li>
+        <li><code>sortBy</code> — <code>name</code> | <code>price</code> | <code>rating</code> | <code>stock</code> | <code>createdAt</code></li>
+        <li><code>sortOrder</code> — <code>asc</code> | <code>desc</code> (default: asc)</li>
+        <li><code>page</code>, <code>limit</code> — pagination (default page=1, limit=20, max limit=100)</li>
+      </ul>
+      <pre>GET /api/products?q=wireless&categoryId=1&minPrice=50&maxPrice=150&sortBy=price&sortOrder=asc&page=1&limit=10</pre>
+      <pre>{
+  "success": true,
+  "data": [ { "id": 1, "name": "...", "price": 89.99, ... } ],
+  "pagination": { "page": 1, "limit": 10, "total": 3, "totalPages": 1 }
+}</pre>
+    </div>
+    <div class="endpoint">
+      <span class="method get">GET</span>
+      <code class="path">/api/products/:id</code>
+      <p>Get one product by ID. Includes nested <code>category</code> object.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Products — search (POST)</h2>
+    <div class="endpoint">
+      <span class="method post">POST</span>
+      <code class="path">/api/products/search</code>
+      <p>Advanced search with the same filters as GET list, sent in the request body (useful for complex clients).</p>
+      <p><strong>Body (JSON):</strong></p>
+      <pre>{
+  "query": "bluetooth",
+  "categoryId": 1,
+  "brand": "SoundMax",
+  "minPrice": 20,
+  "maxPrice": 100,
+  "minRating": 4,
+  "inStock": true,
+  "isActive": true,
+  "sortBy": "rating",
+  "sortOrder": "desc",
+  "page": 1,
+  "limit": 20
+}</pre>
+      <p>Alias: <code>q</code> instead of <code>query</code>. Response shape matches <code>GET /api/products</code>.</p>
+    </div>
+    <div class="endpoint">
+      <span class="method post">POST</span>
+      <code class="path">/api/products</code>
+      <p>Create a new product.</p>
+      <p><strong>Body (JSON):</strong></p>
+      <pre>{
+  "name": "Mechanical Keyboard",
+  "description": "RGB mechanical keyboard",
+  "price": 79.99,
+  "stock": 50,
+  "categoryId": 1,
+  "brand": "KeyPro",
+  "tags": ["keyboard", "gaming"],
+  "rating": 4.5,
+  "isActive": true
+}</pre>
+      <p>Required: <code>name</code>, <code>price</code>, <code>stock</code>, <code>categoryId</code>. Optional: <code>sku</code>.</p>
+    </div>
+    <div class="endpoint">
+      <span class="method post" style="background:#ef4444;color:#fff">DELETE</span>
+      <code class="path">/api/products/:id</code>
+      <p>Delete product from Postgres and OpenSearch.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Database &amp; setup</h2>
+    <p>Storage: <strong>PostgreSQL</strong> (data) + <strong>OpenSearch</strong> (search). No Docker required.</p>
+    <ul>
+      <li><code>npm install</code> — install dependencies</li>
+      <li><code>npm run db:push</code> — create tables in Postgres</li>
+      <li><code>npm run db:seed</code> — sample data + OpenSearch index</li>
+      <li><code>npm run search:reindex</code> — rebuild search index from Postgres</li>
+      <li><code>npm start</code> — run server (port <span id="port-label">3000</span>)</li>
+    </ul>
+    <p>Env: <code>DATABASE_URL</code>, <code>OPENSEARCH_URL</code>, <code>PORT</code> — see <code>.env.example</code>.</p>
+  </section>
+
+  <script>
+    const base = window.location.origin;
+    document.getElementById("base-url").textContent = base;
+  </script>
+</body>
+</html>

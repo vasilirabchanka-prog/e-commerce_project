@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="280" viewBox="0 0 400 280">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="hsl(29, 72%, 42%)"/>
+      <stop offset="100%" stop-color="hsl(101, 68%, 32%)"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="280" fill="url(#bg)"/>
+  <circle cx="320" cy="80" r="90" fill="white" fill-opacity="0.12"/>
+       <circle cx="80" cy="220" r="60" fill="white" fill-opacity="0.08"/>
+       <rect x="140" y="90" width="120" height="120" rx="24" fill="white" fill-opacity="0.18"/>
+  <text x="200" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="700" fill="white" fill-opacity="0.92">AG</text>
+  <text x="200" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="white" fill-opacity="0.75">NorthStar</text>
+</svg>

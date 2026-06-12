@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js
+front-end/.next/
+front-end/out/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+front-end/.env.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Build / cache
+dist/
+.cache/
+coverage/
