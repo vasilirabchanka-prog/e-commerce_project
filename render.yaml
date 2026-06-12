@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: shop-backend
+    runtime: node
+    rootDir: backup__shop-backend
+    buildCommand: npm install && npx prisma generate
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false
